@@ -2,11 +2,14 @@ import tomatoSvg from "./tomato.svg";
 
 type Half = { fill: boolean; stroke: boolean };
 
-/** ?left= / ?right=（fill / stroke 组合），默认填充 */
-export const parseHalf = (v: string | null): Half => ({
-  fill: v?.includes("fill") ?? true,
-  stroke: !!v?.includes("stroke"),
-});
+/** ?fill=left,right 指定填充侧，默认描边 */
+export const parseHalf = (
+  sides: string | null,
+  side: "left" | "right",
+): Half => {
+  const fill = !!sides?.split(",").includes(side);
+  return { fill, stroke: !fill };
+};
 
 const RECT =
   /<rect (?:x="([\d.]+)" )?width="([\d.]+)" height="20" fill="([^"]+)"\/?>/g;

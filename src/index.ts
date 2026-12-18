@@ -21,8 +21,8 @@ export default {
     return new Response(
       decorate(
         svg,
-        parseHalf(url.searchParams.get("left")),
-        parseHalf(url.searchParams.get("right")),
+        parseHalf(url.searchParams.get("fill"), "left"),
+        parseHalf(url.searchParams.get("fill"), "right"),
       ),
       res,
     );
