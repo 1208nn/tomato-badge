@@ -14,15 +14,13 @@ export default {
     );
     target.searchParams.set("style", "flat-square");
     const res = await fetch(target);
-    const body = await res.text();
+    if (!res.ok) throw new Error(`${res.status} ${url.pathname}`);
     return new Response(
-      res.ok
-        ? decorate(
-            body,
-            parseHalf(url.searchParams.get("left")),
-            parseHalf(url.searchParams.get("right")),
-          )
-        : body,
+      decorate(
+        await res.text(),
+        parseHalf(url.searchParams.get("left")),
+        parseHalf(url.searchParams.get("right")),
+      ),
       res,
     );
   },

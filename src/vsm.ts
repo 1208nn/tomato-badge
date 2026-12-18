@@ -12,7 +12,8 @@ const ROUTES: Record<string, string> = {
 
 /** 未命中（rating、trending-* 等 vsm 原生类型）原样透传 */
 export function vsmPath(rest: string): string {
-  const seg = rest.split("/").filter(Boolean);
-  const type = ROUTES[seg[0]];
-  return type ? [type, ...seg.slice(1)].join("/") : rest;
+  const [head, ...tail] = rest.split("/").filter(Boolean);
+  return head && Object.hasOwn(ROUTES, head)
+    ? [ROUTES[head], ...tail].join("/")
+    : rest;
 }
