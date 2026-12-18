@@ -15,10 +15,12 @@ export default {
     );
     target.searchParams.set("style", "flat-square");
     const res = await fetch(target);
-    if (!res.ok) throw new Error(`upstream ${res.status}`);
+    const svg = await res.text();
+    if (svg.includes("404: badge not found"))
+      throw new Error("upstream badge not found");
     return new Response(
       decorate(
-        await res.text(),
+        svg,
         parseHalf(url.searchParams.get("left")),
         parseHalf(url.searchParams.get("right")),
       ),
