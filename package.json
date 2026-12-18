@@ -1,9 +1,9 @@
 {
 	"name": "tomato-badge",
-	"version": "0.0.0",
+	"version": "0.1.0",
 	"private": true,
 	"type": "module",
-    "packageManager": "pnpm@12.26.0",
+	"packageManager": "pnpm@12.26.0",
 	"scripts": {
 		"deploy": "wrangler deploy",
 		"dev": "wrangler dev",
