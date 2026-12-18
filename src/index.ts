@@ -14,7 +14,6 @@ export default {
     );
     target.searchParams.set("style", "flat-square");
     const res = await fetch(target);
-    if (!res.ok) throw new Error(`${res.status} ${url.pathname}`);
     return new Response(
       decorate(
         await res.text(),

@@ -18,7 +18,6 @@ const paint = (half: Half, rect: string, path: string, color: string) =>
 /** 重绘两段式徽章：两侧各加宽 10px，交界居中，番茄叠交界上 */
 export function decorate(svg: string, left: Half, right: Half): string {
   const [l, r] = [...svg.matchAll(RECT)];
-  if (!l || !r?.[1]) return svg;
   const mid = +r[1];
   const w2 = +r[2]; // 右块 x（原交界）与宽
   const L = mid + 10;
