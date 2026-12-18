@@ -1,17 +1,14 @@
 import tomatoSvg from "./tomato.svg";
 
-export type Half = { fill: boolean; stroke: boolean };
+type Half = { fill: boolean; stroke: boolean };
 
-/** ?left= / ?right= 风格参数（fill / stroke 的逗号组合），默认填充 */
+/** ?left= / ?right=（fill / stroke 组合），默认填充 */
 export const parseHalf = (v: string | null): Half => ({
-  fill: v === null || v.includes("fill"),
+  fill: v?.includes("fill") ?? true,
   stroke: !!v?.includes("stroke"),
 });
 
-/**
- * 重绘两段式徽章为 flat-square：两侧各加宽 10px，交界移到正中，番茄叠在交界上；
- * 描边只描靠外的两边，交界不描；关闭填充的半块文字染成该半颜色。
- */
+/** 重绘两段式徽章：两侧各加宽 10px，交界居中，番茄叠交界上 */
 export function decorate(svg: string, left: Half, right: Half): string {
   // 仅处理两块 rect 结构；单块或异形徽章原样返回
   const [l, r] = [
@@ -19,60 +16,44 @@ export function decorate(svg: string, left: Half, right: Half): string {
       /<rect (?:x="([\d.]+)" )?width="([\d.]+)" height="20" fill="([^"]+)"\/?>/g,
     ),
   ];
-  if (!l || !r?.[1]) return svg;
-  const mid = +r[1];
-  const [leftColor, rightColor] = [l[3], r[3]];
-  const S = svg.includes("scale(.1)") ? 10 : 1; // 文本带 scale(.1) 时坐标×10
-  const L = mid + 10;
-  const W = L + +r[2] + 10;
-  // clipPath 去 rx 压成 flat-square，渐变层跟随加宽
-  const widened = svg
-    .replace(
-      /(<clipPath[^>]*>\s*<rect )width="[\d.]+"( height="20")( rx="[\d.]+")?/,
-      `$1width="${W}"$2`,
-    )
-    .replace(
-      /(<rect )width="[\d.]+"( height="20" fill="url\(#)/,
-      `$1width="${W}"$2`,
-    );
+  if (!l || !r?.[2]) return svg;
+  const mid = +r[1],
+    w2 = +r[2]; // 右块 x（原交界）与宽
+  const L = mid + 10,
+    W = L + w2 + 10; // 新交界 / 新总宽
   const tomato = tomatoSvg.replace(
     /<svg[^>]*?width="[\d.]+" height="[\d.]+"/,
     `<svg x="${L - 7}" y="3" width="14" height="14"`,
   );
-  return widened
+  return svg
     .replace(
       l[0],
       () =>
-        (left.fill
-          ? `<rect width="${L}" height="20" fill="${leftColor}"/>`
-          : "") +
+        (left.fill ? `<rect width="${L}" height="20" fill="${l[3]}"/>` : "") +
         (left.stroke
-          ? `<path d="M.5 .5 L.5 19.5 L${L} 19.5" fill="none" stroke="${leftColor}"/>`
+          ? `<path d="M.5 .5 L.5 19.5 L${L} 19.5" fill="none" stroke="${l[3]}"/>`
           : ""),
     )
     .replace(
       r[0],
       () =>
         (right.fill
-          ? `<rect x="${L}" width="${+r[2] + 10}" height="20" fill="${rightColor}"/>`
+          ? `<rect x="${L}" width="${w2 + 10}" height="20" fill="${r[3]}"/>`
           : "") +
         (right.stroke
-          ? `<path d="M${L} .5 L${W - 0.5} .5 L${W - 0.5} 19.5" fill="none" stroke="${rightColor}"/>`
+          ? `<path d="M${L} .5 L${W - 0.5} .5 L${W - 0.5} 19.5" fill="none" stroke="${r[3]}"/>`
           : ""),
     )
     .replace(/(<svg [^>]*?width=")([\d.]+)(")/, (_, a, w, b) => `${a}${W}${b}`)
     .replace(
       /(<text [^>]*?x=")([\d.]+)(")([^>]*?)(>)/g,
       (_, a, x, b, rest, gt) => {
-        const isRight = +x > mid * S;
-        const open = `${a}${+x + (isRight ? 15 * S : 0)}${b}`;
-        if ((isRight ? right : left).fill) return `${open}${rest}${gt}`;
-        const color = (isRight ? r : l)[3];
-        const filled = /fill="[^"]*"/.exec(rest);
-        // text 已带 fill（如阴影文字）时替换其值而非追加，避免重复属性破坏 XML 良构性
-        return filled
-          ? `${open}${rest.replace(filled[0], () => `fill="${color}"`)}${gt}`
-          : `${open}${rest} fill="${color}"${gt}`;
+        const isRight = +x > mid * 10; // 文本带 scale(.1)，坐标×10
+        // 右块右移 10 加宽 10（中心再 +5），右文字随之右移 150
+        const open = `${a}${+x + (isRight ? 150 : 0)}${b}`;
+        return (isRight ? right : left).fill
+          ? `${open}${rest}${gt}`
+          : `${open}${rest} fill="${(isRight ? r : l)[3]}"${gt}`;
       },
     )
     .replace("</svg>", `${tomato}</svg>`);
