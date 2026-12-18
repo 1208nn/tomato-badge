@@ -8,13 +8,11 @@ export const parseHalf = (v: string | null): Half => ({
   stroke: !!v?.includes("stroke"),
 });
 
-/** 左右两块色 rect：捕获 x、宽、填充色 */
 const RECT =
   /<rect (?:x="([\d.]+)" )?width="([\d.]+)" height="20" fill="([^"]+)"\/?>/g;
 
 /** 重绘两段式徽章：两侧各加宽 10px，交界居中，番茄叠交界上 */
 export function decorate(svg: string, left: Half, right: Half): string {
-  // 仅处理两块 rect 结构；单块或异形徽章原样返回
   const [l, r] = [...svg.matchAll(RECT)];
   if (!l || !r?.[2]) return svg;
   const mid = +r[1],
@@ -41,10 +39,10 @@ export function decorate(svg: string, left: Half, right: Half): string {
           ? `<rect x="${L}" width="${w2 + 10}" height="20" fill="${r[3]}"/>`
           : "") +
         (right.stroke
-          ? `<path d="M${L} .5 L${W - 0.5} .5 L${W - 0.5} 19.5" fill="none" stroke="${r[3]}"/>`
+          ? `<path d="M${L} .5 L${W - .5} .5 L${W - .5} 19.5" fill="none" stroke="${r[3]}"/>`
           : ""),
     )
-    .replace(/(<svg [^>]*?width=")([\d.]+)(")/, (_, a, w, b) => `${a}${W}${b}`)
+    .replace(/(<svg [^>]*?width=")[\d.]+(")/, `$1${W}$2`)
     .replace(
       /(<text [^>]*?x=")([\d.]+)(")([^>]*?)(>)/g,
       (_, a, x, b, rest, gt) => {
