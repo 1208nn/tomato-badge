@@ -1,4 +1,4 @@
-import tomatoSvg from "./tomato.svg";
+import tomatoSvg from "./assets/tomato.svg";
 
 type Half = { fill: boolean; stroke: boolean };
 
