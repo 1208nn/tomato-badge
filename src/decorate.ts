@@ -29,17 +29,13 @@ export function decorate(svg: string, left: Half, right: Half): string {
     /<svg[^>]*?width="[\d.]+" height="[\d.]+"/,
     `<svg x="${L - 7}" y="3" width="14" height="14"`,
   );
+  // 相邻半边填充时，描边侧补第三条边闭合
+  const leftPath = `M.5 .5 L.5 19.5 L${L} 19.5${right.fill ? ` M.5 .5 L${L} .5` : ""}`;
+  const rightPath = `M${L} .5 L${W - 0.5} .5 L${W - 0.5} 19.5${left.fill ? ` M${W - 0.5} 19.5 L${L} 19.5` : ""}`;
   return svg
-    .replace(l[0], () =>
-      paint(left, `width="${L}"`, `M.5 .5 L.5 19.5 L${L} 19.5`, l[3]),
-    )
+    .replace(l[0], () => paint(left, `width="${L}"`, leftPath, l[3]))
     .replace(r[0], () =>
-      paint(
-        right,
-        `x="${L}" width="${w2 + 10}"`,
-        `M${L} .5 L${W - 0.5} .5 L${W - 0.5} 19.5`,
-        r[3],
-      ),
+      paint(right, `x="${L}" width="${w2 + 10}"`, rightPath, r[3]),
     )
     .replace(/(<svg [^>]*?width=")[\d.]+(")/, `$1${W}$2`)
     .replace(/(<text [^>]*?x=")([\d.]+)"([^>]*?)>/g, (_, pre, x, rest) => {
