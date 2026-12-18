@@ -3,9 +3,10 @@ import { vsmPath } from "./vsm";
 
 const VSM_PREFIX = "/visual-studio-marketplace/";
 
-/** 代理 shields.io / vsmarketplacebadges.dev 徽章并加番茄装饰。 */
+/** 代理 shields.io / vsmarketplacebadges.dev 徽章并加番茄装饰；解析异常时回源。 */
 export default {
-  async fetch(request): Promise<Response> {
+  async fetch(request, _env, ctx): Promise<Response> {
+    ctx.passThroughOnException();
     const url = new URL(request.url);
     const target = new URL(
       (url.pathname.startsWith(VSM_PREFIX)
