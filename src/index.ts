@@ -1,18 +1,20 @@
 import { decorate, parseHalf } from "./decorate";
+import { vsmPath } from "./vsm";
 
-const VSM = "/vsmarketplace";
+// /vsmarketplace 与 img.shields.io 老 vsmarket 路由前缀，均转发 vsmarketplacebadges.dev
+const VSM_PREFIXES = ["/vsmarketplace", "/visual-studio-marketplace"];
 
 /** 代理 shields.io / vsmarketplacebadges.dev 徽章并加番茄装饰。 */
 export default {
   async fetch(request): Promise<Response> {
     const url = new URL(request.url);
-    const marketplace = url.pathname.startsWith(VSM + "/");
+    const prefix = VSM_PREFIXES.find((p) => url.pathname.startsWith(p + "/"));
     const target = new URL(
-      (marketplace
-        ? "https://vsmarketplacebadges.dev"
-        : "https://img.shields.io") +
-        url.pathname.slice(marketplace ? VSM.length : 0) +
-        url.search,
+      prefix
+        ? "https://vsmarketplacebadges.dev/" +
+            vsmPath(url.pathname.slice(prefix.length + 1)) +
+            url.search
+        : "https://img.shields.io" + url.pathname + url.search,
     );
     target.searchParams.set("style", "flat-square");
     const res = await fetch(target);

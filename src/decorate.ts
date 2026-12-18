@@ -8,14 +8,14 @@ export const parseHalf = (v: string | null): Half => ({
   stroke: !!v?.includes("stroke"),
 });
 
+/** 左右两块色 rect：捕获 x、宽、填充色 */
+const RECT =
+  /<rect (?:x="([\d.]+)" )?width="([\d.]+)" height="20" fill="([^"]+)"\/?>/g;
+
 /** 重绘两段式徽章：两侧各加宽 10px，交界居中，番茄叠交界上 */
 export function decorate(svg: string, left: Half, right: Half): string {
   // 仅处理两块 rect 结构；单块或异形徽章原样返回
-  const [l, r] = [
-    ...svg.matchAll(
-      /<rect (?:x="([\d.]+)" )?width="([\d.]+)" height="20" fill="([^"]+)"\/?>/g,
-    ),
-  ];
+  const [l, r] = [...svg.matchAll(RECT)];
   if (!l || !r?.[2]) return svg;
   const mid = +r[1],
     w2 = +r[2]; // 右块 x（原交界）与宽
