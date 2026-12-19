@@ -8,6 +8,7 @@ export default {
   async fetch(request, _env, ctx): Promise<Response> {
     ctx.passThroughOnException();
     const url = new URL(request.url);
+    if (url.pathname.endsWith(".gif")) throw new Error("gif passthrough");
     const target = new URL(
       (url.pathname.startsWith(VSM_PREFIX)
         ? `https://vsmarketplacebadges.dev/${vsmPath(url.pathname.slice(VSM_PREFIX.length))}`
