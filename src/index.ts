@@ -8,7 +8,6 @@ export default {
   async fetch(request, _env, ctx): Promise<Response> {
     ctx.passThroughOnException();
     const url = new URL(request.url);
-    if (url.pathname.endsWith(".gif")) throw new Error("gif passthrough");
     const target = new URL(
       (url.pathname.startsWith(VSM_PREFIX)
         ? `https://vsmarketplacebadges.dev/${vsmPath(url.pathname.slice(VSM_PREFIX.length))}`
@@ -17,6 +16,8 @@ export default {
     target.searchParams.set("style", "flat-square");
     const res = await fetch(target);
     const svg = await res.text();
+    if (svg.includes("410: gif no longer available"))
+      throw new Error("upstream gif");
     if (svg.includes("404: badge not found"))
       throw new Error("upstream badge not found");
     return new Response(
